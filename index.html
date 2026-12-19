@@ -438,8 +438,9 @@ el.append(layer)
 <form id="registration" method="post" action="#">
 <label>Программа и формат<select name="plan" required></select></label>
 <label>Как тебя зовут?<input required name="name" autocomplete="given-name" maxlength="70" placeholder="Имя"></label>
-<label>Telegram или электронная почта<input required name="contact" autocapitalize="none" spellcheck="false" maxlength="150" placeholder="@username или email"></label>
-<label class="terms"><input type="checkbox" name="agree" required> Согласен(на), чтобы Лиза сохранила моё имя и контакт для связи по этой заявке.</label>
+<label>Электронная почта<input required type="email" name="contact" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="150" placeholder="name@example.com"></label>
+<label>Твой Instagram<input required name="instagram" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="@username"></label>
+<label class="terms"><input type="checkbox" name="agree" required> Согласен(на), чтобы Лиза сохранила моё имя, почту и Instagram для связи по этой заявке.</label>
 <button type="submit" class="cta">Отправить заявку</button>
 <p class="terms">Без оплаты. Когда откроется запись, я свяжусь с тобой по указанному контакту.</p>
 <p role="alert"></p></form>
@@ -463,7 +464,7 @@ try{
 const opts={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'apply'},data)),redirect:'follow'};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(20000);
 const r=await fetch('https://script.google.com/macros/s/AKfycbxx8bBibiWG4h9wsg_yKiW7-IT9LPf9LzV1h_xyxeqpAb_4_moP_PN2vDSFRDBlqhjg/exec',opts);
 const res=await r.json();
-if(res.code===400){msg.textContent='Проверь имя и укажи Telegram с @ или полный email.';return}
+if(res.code===400){msg.textContent='Проверь имя, корректный email и юзернейм Instagram.';return}
 if(res.code===429){msg.textContent='Слишком много попыток. Подожди немного и попробуй ещё раз.';return}
 if(!r.ok||!res.saved)throw Error();
 done.querySelectorAll('p')[1].textContent=offers[data.plan];done.lastElementChild.previousElementSibling.textContent=data.plan==='4'?'Я свяжусь с тобой, чтобы обсудить задачу.':'Я свяжусь с тобой, когда откроется запись на первый поток.';
