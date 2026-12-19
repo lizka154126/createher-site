@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>CREATEHER — Кабинет заявок</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1eb;color:#521d30;font:16px/1.5 Arial,sans-serif;min-height:100svh}
+main{max-width:880px;margin:0 auto;padding:36px 20px 64px;overflow-wrap:anywhere}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #521d3030;flex-wrap:wrap}
+.brand-left{display:flex;align-items:center;gap:12px}
+.star{display:inline-block;background:#521d30;width:22px;height:22px;clip-path:polygon(50% 0,55% 36%,86% 14%,64% 45%,100% 50%,64% 55%,86% 86%,55% 64%,50% 100%,45% 64%,14% 86%,36% 55%,0 50%,36% 45%,14% 14%,45% 36%)}
+.tag{font-size:12px;text-transform:uppercase;letter-spacing:.17em}
+.brand a{color:inherit;text-decoration:none}
+.brand a:hover{text-decoration:underline}
+h1{font:400 clamp(30px,5vw,44px)/1.1 Georgia,serif;margin:24px 0 8px}
+h2{font:400 24px/1.25 Georgia,serif;margin:6px 0 8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #521d3045;background:#fffbf6;color:#521d30;font:14px Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:#f0e3dc;border-color:#521d30}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:#521d30;color:#fff6ed;border-color:#521d30}
+.btn.primary:hover{background:#6b2840}
+.btn.danger{padding:7px 14px;font-size:13px;border-color:#a53c5238;color:#8a243b}
+.btn.danger:hover{background:#fae7eb;border-color:#8a243b}
+.alert{padding:12px 16px;border-radius:12px;margin:16px 0;font-size:15px}
+.alert.err{background:#fbe8ec;border:1px solid #c97a8c;color:#7d1c33}
+.alert.ok{background:#edf5ee;border:1px solid #8eb596;color:#23512c}
+.card{background:#f8efe8;border:1px solid #521d301f;border-radius:16px;padding:22px 24px;margin-top:14px}
+.login-box{max-width:420px;margin:64px auto 0;background:#fffbf6;border:1px solid #521d3024;border-radius:18px;padding:32px 28px}
+.login-box h1{margin-top:10px;font-size:32px}
+label{display:block;font-size:14px;margin:14px 0 6px}
+input[type=password],input[type=search],select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #956674;background:#fffbf6;color:#521d30;font:16px Arial,sans-serif}
+.toolbar{display:grid;grid-template-columns:1fr 260px;gap:12px;margin:16px 0 8px}
+@media (max-width:640px){.toolbar{grid-template-columns:1fr}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;opacity:.78}
+.contact-link{display:inline-block;margin-top:6px;font-size:17px;color:#521d30;text-decoration:underline;text-underline-offset:3px}
+.plan-pill{display:inline-block;margin:6px 0 4px;padding:4px 12px;border-radius:999px;background:#efe0d8;font-size:14px}
+.empty{padding:40px 24px;text-align:center;background:#fffbf6;border:1px dashed #521d3035;border-radius:16px;margin-top:18px}
+details.pw-box{margin:16px 0}
+details.pw-box summary{cursor:pointer;font-size:14px;opacity:.85}
+details.pw-box form{background:#fffbf6;border:1px solid #521d3024;border-radius:14px;padding:18px 20px;margin-top:10px;max-width:420px}
+.count-note{font-size:14px;opacity:.75;margin:6px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="loginView" class="login-box">
+    <div class="brand-left">
+      <i class="star" aria-hidden="true"></i>
+      <span class="tag">CREATEHER</span>
+    </div>
+    <h1>Кабинет заявок</h1>
+    <p style="margin:0 0 18px;opacity:.8;font-size:15px">Вход только для владельца сайта.</p>
+    <div id="loginErr" class="alert err" role="alert" hidden></div>
+    <form id="loginForm">
+      <label for="pw">Пароль</label>
+      <input id="pw" type="password" name="password" required autocomplete="current-password" autofocus>
+      <div style="margin-top:18px">
+        <button type="submit" id="loginBtn" class="btn primary" style="width:100%;padding:13px;font-size:16px">Войти</button>
+      </div>
+    </form>
+    <p style="margin:20px 0 0;font-size:14px"><a href="/" style="color:inherit">← Вернуться на сайт</a></p>
+  </section>
+
+  <section id="appView" hidden>
+    <header class="brand">
+      <div class="brand-left">
+        <i class="star" aria-hidden="true"></i>
+        <span class="tag">CREATEHER · Кабинет</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <a href="/" class="tag">На сайт ↗</a>
+        <button type="button" id="logoutBtn" class="btn" style="padding:7px 14px;font-size:13px">Выйти</button>
+      </div>
+    </header>
+
+    <h1>Заявки · <span id="visibleCount">0</span></h1>
+    <p class="count-note" id="countNote">Загрузка…</p>
+
+    <div id="appErr" class="alert err" role="alert" hidden></div>
+    <div id="appOk" class="alert ok" role="status" hidden></div>
+
+    <div class="actions">
+      <button type="button" id="csvBtn" class="btn primary">Скачать CSV (Excel)</button>
+      <button type="button" id="refreshBtn" class="btn">Обновить</button>
+      <a id="sheetLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть Google Таблицу ↗</a>
+    </div>
+
+    <details class="pw-box" id="pwDetails">
+      <summary>Сменить пароль входа в кабинет</summary>
+      <form id="pwForm">
+        <label for="curPw">Текущий пароль</label>
+        <input id="curPw" type="password" required autocomplete="current-password">
+        <label for="newPw">Новый пароль (минимум 8 символов)</label>
+        <input id="newPw" type="password" required minlength="8" autocomplete="new-password">
+        <label for="cnfPw">Повтори новый пароль</label>
+        <input id="cnfPw" type="password" required minlength="8" autocomplete="new-password">
+        <div style="margin-top:16px">
+          <button type="submit" id="pwBtn" class="btn primary">Сохранить новый пароль</button>
+        </div>
+      </form>
+    </details>
+
+    <div id="toolbar" class="toolbar" hidden>
+      <input id="searchBox" type="search" placeholder="Поиск по имени или контакту..." aria-label="Поиск по заявкам">
+      <select id="planFilter" aria-label="Фильтр по программе">
+        <option value="">Все программы</option>
+        <option value="Characters · Самостоятельно · 4 990 ₽">Characters · Самостоятельно · 4 990 ₽</option>
+        <option value="Characters · С Лизой · 8 990 ₽">Characters · С Лизой · 8 990 ₽</option>
+        <option value="Full · Самостоятельно · 9 990 ₽">Full · Самостоятельно · 9 990 ₽</option>
+        <option value="Full · С Лизой · 16 990 ₽">Full · С Лизой · 16 990 ₽</option>
+        <option value="Индивидуальное обучение">Индивидуальное обучение</option>
+      </select>
+    </div>
+
+    <div id="list"></div>
+    <div id="emptyState" class="empty" hidden>
+      <p style="margin:0;font-size:18px;font-family:Georgia,serif">Пока заявок нет.</p>
+      <p style="margin:8px 0 0;font-size:14px;opacity:.75">Новые заявки с формы на сайте появятся здесь сразу после отправки.</p>
+    </div>
+  </section>
+</main>
+<script>
+(()=>{
+const API_URL = 'https://script.google.com/macros/s/AKfycbxx8bBibiWG4h9wsg_yKiW7-IT9LPf9LzV1h_xyxeqpAb_4_moP_PN2vDSFRDBlqhjg/exec';
+const TOKEN_KEY = 'createher_admin_token';
+
+const loginView = document.getElementById('loginView');
+const appView = document.getElementById('appView');
+const loginForm = document.getElementById('loginForm');
+const loginBtn = document.getElementById('loginBtn');
+const loginErr = document.getElementById('loginErr');
+const appErr = document.getElementById('appErr');
+const appOk = document.getElementById('appOk');
+const visibleCount = document.getElementById('visibleCount');
+const countNote = document.getElementById('countNote');
+const toolbar = document.getElementById('toolbar');
+const searchBox = document.getElementById('searchBox');
+const planFilter = document.getElementById('planFilter');
+const listEl = document.getElementById('list');
+const emptyState = document.getElementById('emptyState');
+const sheetLink = document.getElementById('sheetLink');
+const pwForm = document.getElementById('pwForm');
+const pwBtn = document.getElementById('pwBtn');
+const pwDetails = document.getElementById('pwDetails');
+
+let allRows = [];
+
+function showAlert(el, msg) {
+  el.textContent = msg || '';
+  el.hidden = !msg;
+}
+
+async function api(payload) {
+  const opts = {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+  };
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+    opts.signal = AbortSignal.timeout(20000);
+  }
+  const r = await fetch(API_URL, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.json();
+}
+
+function formatMinsk(r) {
+  if (r.created_minsk) return r.created_minsk + ' · Минск';
+  try {
+    return new Date(r.created).toLocaleString('ru-RU', {
+      timeZone: 'Europe/Minsk',
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    }) + ' · Минск';
+  } catch {
+    return r.created || '';
+  }
+}
+
+function contactHref(contact) {
+  if (contact.startsWith('@')) return 'https://t.me/' + encodeURIComponent(contact.slice(1));
+  return 'mailto:' + encodeURIComponent(contact);
+}
+
+function renderList() {
+  const term = searchBox.value.trim().toLowerCase();
+  const plan = planFilter.value;
+  listEl.innerHTML = '';
+
+  const filtered = allRows.filter(r => {
+    const hay = ((r.name || '') + ' ' + (r.contact || '') + ' ' + (r.plan || '')).toLowerCase();
+    return (!term || hay.includes(term)) && (!plan || r.plan === plan);
+  });
+
+  visibleCount.textContent = String(filtered.length);
+  countNote.textContent = 'Всего сохранено: ' + allRows.length + ' · Хранилище работает';
+  toolbar.hidden = allRows.length === 0;
+  emptyState.hidden = allRows.length > 0;
+
+  filtered.forEach(r => {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const tm = document.createElement('time');
+    tm.dateTime = r.created || '';
+    tm.textContent = formatMinsk(r);
+    meta.append(tm);
+
+    if (r.id) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn danger';
+      del.textContent = 'Удалить';
+      del.onclick = async () => {
+        if (!confirm('Удалить эту заявку?')) return;
+        del.disabled = true;
+        showAlert(appErr, '');
+        showAlert(appOk, '');
+        try {
+          const res = await api({ action: 'delete', token: sessionStorage.getItem(TOKEN_KEY), id: r.id });
+          if (res.code === 401) return forceLogin(res.error);
+          if (!res.ok) throw new Error(res.error || 'Не удалось удалить заявку.');
+          allRows = allRows.filter(x => x.id !== r.id);
+          renderList();
+          showAlert(appOk, 'Заявка удалена.');
+        } catch (err) {
+          showAlert(appErr, err.message || 'Не удалось удалить заявку.');
+          del.disabled = false;
+        }
+      };
+      meta.append(del);
+    }
+
+    const h2 = document.createElement('h2');
+    h2.textContent = r.name || '';
+
+    const pill = document.createElement('div');
+    pill.className = 'plan-pill';
+    pill.textContent = r.plan || '';
+
+    const linkWrap = document.createElement('div');
+    const a = document.createElement('a');
+    a.className = 'contact-link';
+    const isTg = (r.contact || '').startsWith('@');
+    a.href = contactHref(r.contact || '');
+    if (isTg) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    a.textContent = (r.contact || '') + (isTg ? ' ↗' : '');
+    linkWrap.append(a);
+
+    card.append(meta, h2, pill, linkWrap);
+    listEl.append(card);
+  });
+}
+
+function forceLogin(msg) {
+  sessionStorage.removeItem(TOKEN_KEY);
+  appView.hidden = true;
+  loginView.hidden = false;
+  showAlert(loginErr, msg || '');
+}
+
+async function loadApplications() {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return forceLogin('');
+  loginView.hidden = true;
+  appView.hidden = false;
+  showAlert(appErr, '');
+  countNote.textContent = 'Загружаем заявки…';
+  try {
+    const res = await api({ action: 'list', token });
+    if (res.code === 401) return forceLogin(res.error);
+    if (!res.ok) throw new Error(res.error || 'Ошибка загрузки.');
+    allRows = Array.isArray(res.rows) ? res.rows : [];
+    if (res.sheet_url) {
+      sheetLink.href = res.sheet_url;
+      sheetLink.hidden = false;
+    }
+    renderList();
+  } catch (err) {
+    showAlert(appErr, err.message || 'Не удалось загрузить заявки.');
+    countNote.textContent = 'Ошибка соединения';
+  }
+}
+
+loginForm.onsubmit = async e => {
+  e.preventDefault();
+  showAlert(loginErr, '');
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Входим…';
+  try {
+    const password = document.getElementById('pw').value;
+    const res = await api({ action: 'login', password });
+    if (!res.ok || !res.token) {
+      showAlert(loginErr, res.error || 'Неверный пароль.');
+      return;
+    }
+    sessionStorage.setItem(TOKEN_KEY, res.token);
+    loginForm.reset();
+    await loadApplications();
+  } catch {
+    showAlert(loginErr, 'Не удалось подключиться к серверу заявок. Попробуй ещё раз.');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Войти';
+  }
+};
+
+document.getElementById('logoutBtn').onclick = async () => {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  try { if (token) await api({ action: 'logout', token }); } catch {}
+  forceLogin('');
+};
+
+document.getElementById('refreshBtn').onclick = () => {
+  showAlert(appOk, '');
+  loadApplications();
+};
+
+document.getElementById('csvBtn').onclick = () => {
+  const cell = v => {
+    let s = String(v || '');
+    if (s && ['=', '+', '-', '\t', '\r'].includes(s[0])) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  let csv = '\uFEFFДата (Минск);Имя;Контакт;Программа\r\n';
+  allRows.forEach(r => {
+    csv += [cell(formatMinsk(r)), cell(r.name), cell(r.contact), cell(r.plan)].join(';') + '\r\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'createher-applications-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+pwForm.onsubmit = async e => {
+  e.preventDefault();
+  showAlert(appErr, '');
+  showAlert(appOk, '');
+  const cur = document.getElementById('curPw').value;
+  const next = document.getElementById('newPw').value;
+  const cnf = document.getElementById('cnfPw').value;
+  if (next.length < 8) return showAlert(appErr, 'Новый пароль должен быть не короче 8 символов.');
+  if (next !== cnf) return showAlert(appErr, 'Новый пароль и подтверждение не совпадают.');
+  pwBtn.disabled = true;
+  try {
+    const res = await api({
+      action: 'change_password',
+      token: sessionStorage.getItem(TOKEN_KEY),
+      current_password: cur,
+      new_password: next,
+    });
+    if (res.code === 401) return forceLogin(res.error);
+    if (!res.ok) return showAlert(appErr, res.error || 'Не удалось сменить пароль.');
+    pwForm.reset();
+    pwDetails.open = false;
+    showAlert(appOk, 'Пароль успешно обновлён.');
+  } catch {
+    showAlert(appErr, 'Ошибка соединения при смене пароля.');
+  } finally {
+    pwBtn.disabled = false;
+  }
+};
+
+searchBox.addEventListener('input', renderList);
+planFilter.addEventListener('change', renderList);
+
+if (sessionStorage.getItem(TOKEN_KEY)) {
+  loadApplications();
+}
+})();
+</script>
+</body>
+</html>
