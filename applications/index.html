@@ -195,7 +195,7 @@ function renderList() {
   listEl.innerHTML = '';
 
   const filtered = allRows.filter(r => {
-    const hay = ((r.name || '') + ' ' + (r.contact || '') + ' ' + (r.plan || '')).toLowerCase();
+    const hay = ((r.name || '') + ' ' + (r.contact || '') + ' ' + (r.instagram || '') + ' ' + (r.plan || '')).toLowerCase();
     return (!term || hay.includes(term)) && (!plan || r.plan === plan);
   });
 
@@ -249,6 +249,10 @@ function renderList() {
     pill.textContent = r.plan || '';
 
     const linkWrap = document.createElement('div');
+    linkWrap.style.display = 'flex';
+    linkWrap.style.flexWrap = 'wrap';
+    linkWrap.style.gap = '14px';
+    linkWrap.style.alignItems = 'center';
     const a = document.createElement('a');
     a.className = 'contact-link';
     const isTg = (r.contact || '').startsWith('@');
@@ -256,6 +260,17 @@ function renderList() {
     if (isTg) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     a.textContent = (r.contact || '') + (isTg ? ' ↗' : '');
     linkWrap.append(a);
+
+    if (r.instagram) {
+      const igHandle = r.instagram.replace(/^@+/, '');
+      const ig = document.createElement('a');
+      ig.className = 'contact-link';
+      ig.href = 'https://www.instagram.com/' + encodeURIComponent(igHandle) + '/';
+      ig.target = '_blank';
+      ig.rel = 'noopener noreferrer';
+      ig.textContent = 'Instagram: @' + igHandle + ' ↗';
+      linkWrap.append(ig);
+    }
 
     card.append(meta, h2, pill, linkWrap);
     listEl.append(card);
@@ -333,9 +348,9 @@ document.getElementById('csvBtn').onclick = () => {
     if (s && ['=', '+', '-', '\t', '\r'].includes(s[0])) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
-  let csv = '\uFEFFДата (Минск);Имя;Контакт;Программа\r\n';
+  let csv = '\uFEFFДата (Минск);Имя;Контакт;Instagram;Программа\r\n';
   allRows.forEach(r => {
-    csv += [cell(formatMinsk(r)), cell(r.name), cell(r.contact), cell(r.plan)].join(';') + '\r\n';
+    csv += [cell(formatMinsk(r)), cell(r.name), cell(r.contact), cell(r.instagram || ''), cell(r.plan)].join(';') + '\r\n';
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
